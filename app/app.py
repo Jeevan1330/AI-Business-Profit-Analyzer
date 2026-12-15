@@ -60,7 +60,7 @@ section.main > div.block-container {
     padding: 1.3rem 2rem 2rem 2rem;
 }
 
-/* Top toolbar */
+/* Top toolbar - remove white background */
 header[data-testid="stHeader"],
 div[data-testid="stToolbar"] {
     background: linear-gradient(90deg,#43232D,#356B68) !important;
@@ -220,7 +220,7 @@ div[data-baseweb="popover"] li:hover {
     background: #C6533D !important;
 }
 
-/* Upload box */
+/* Upload box - force colored background */
 section[data-testid="stSidebar"] div[data-testid="stFileUploader"],
 section[data-testid="stSidebar"] div[data-testid="stFileUploader"] section,
 section[data-testid="stSidebar"] div[data-testid="stFileUploaderDropzone"] {
@@ -318,10 +318,28 @@ div[data-testid="stPlotlyChart"] {
     box-shadow: 0 5px 16px rgba(0,0,0,.18);
 }
 
-/* Alerts */
-div[data-testid="stAlert"] * {
-    color: #FFFFFF !important;
-    font-weight: 800 !important;
+/* Alerts and information messages: high-contrast dark text */
+div[data-testid="stAlert"] {
+    background: #EAF2FF !important;
+    background-color: #EAF2FF !important;
+    border: 1.5px solid #E5C17B !important;
+    border-radius: 10px !important;
+}
+
+div[data-testid="stAlert"] *,
+div[data-testid="stAlert"] p,
+div[data-testid="stAlert"] span,
+div[data-testid="stAlert"] [data-testid="stMarkdownContainer"] {
+    color: #24313A !important;
+    -webkit-text-fill-color: #24313A !important;
+    font-size: 15px !important;
+    font-weight: 900 !important;
+    opacity: 1 !important;
+}
+
+div[data-testid="stAlert"] svg {
+    color: #24313A !important;
+    fill: #24313A !important;
 }
 
 /* Buttons */
@@ -339,7 +357,6 @@ div[data-testid="stAlert"] * {
     background: #E5C17B;
     color: #43232D !important;
 }
-
 /* Tables */
 div[data-testid="stDataFrame"] {
     border: 1px solid #E5C17B;
@@ -425,7 +442,7 @@ div[data-testid="stDataFrame"] {
     margin: 7px 0 0 0;
 }
 
-/* Updated bright DEMO / CLIENT DATA banner */
+/* Clear, readable demo / client dataset banner */
 .demo-banner {
     box-sizing: border-box;
     width: 100%;
@@ -522,38 +539,25 @@ def make_gauge(value, title, color):
         )
     ))
 
-    fig.update_layout(
-        height=210,
-        margin=dict(l=12, r=12, t=30, b=4),
-        paper_bgcolor=WINE,
-        font_color=WHITE
-    )
-
-    return fig
+    return style_chart(fig, 260)
 
 
-def show_insight(label, value, emoji):
-    st.markdown(
-        f"""
-        <div class="insight-card">
-            <div class="insight-label">{emoji} {label}</div>
-            <div class="insight-value">{value}</div>
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
+def show_insight(label, value, icon):
+    st.markdown(f"""
+    <div class="insight-card">
+        <div class="insight-label">{icon} {label}</div>
+        <div class="insight-value">{value}</div>
+    </div>
+    """, unsafe_allow_html=True)
 
 
-def show_recommendation(number, message):
-    st.markdown(
-        f"""
-        <div class="recommendation-card">
-            <div class="recommendation-number">{number}</div>
-            <div class="recommendation-text">{message}</div>
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
+def show_recommendation(number, text):
+    st.markdown(f"""
+    <div class="recommendation-card">
+        <div class="recommendation-number">{number}</div>
+        <div class="recommendation-text">{text}</div>
+    </div>
+    """, unsafe_allow_html=True)
 
 
 def create_excel_report(
@@ -564,73 +568,116 @@ def create_excel_report(
     inventory_data,
     recommendations_data
 ):
-    buffer = BytesIO()
+    output = BytesIO()
 
-    with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
-        sales_data.to_excel(writer, sheet_name="Sales Data", index=False)
-        summary_data.to_excel(writer, sheet_name="Business Summary", index=False)
-        category_data.to_excel(writer, sheet_name="Category Analysis", index=False)
-        product_data.to_excel(writer, sheet_name="Product Analysis", index=False)
-        inventory_data.to_excel(writer, sheet_name="Inventory", index=False)
-        recommendations_data.to_excel(writer, sheet_name="Recommendations", index=False)
+    with pd.ExcelWriter(output, engine="openpyxl") as writer:
+        summary_data.to_excel(
+            writer, sheet_name="Business Summary", index=False
+        )
 
-    buffer.seek(0)
-    return buffer
+        sales_data.to_excel(
+            writer, sheet_name="Sales Data", index=False
+        )
+
+        category_data.to_excel(
+            writer, sheet_name="Category Analysis", index=False
+        )
+
+        product_data.to_excel(
+            writer, sheet_name="Product Analysis", index=False
+        )
+
+        inventory_data.to_excel(
+            writer, sheet_name="Inventory", index=False
+        )
+
+        recommendations_data.to_excel(
+            writer, sheet_name="Recommendations", index=False
+        )
+
+    output.seek(0)
+    return output
 
 
 def create_pdf_report(
-    start_date, end_date, revenue, gross_profit,
-    expenses, net_profit, transactions, quantity,
-    margin, recommendations
+    start_date,
+    end_date,
+    total_revenue,
+    gross_profit,
+    expenses,
+    net_profit,
+    transactions,
+    quantity,
+    profit_margin,
+    recommendations
 ):
     buffer = BytesIO()
-    document = SimpleDocTemplate(buffer, pagesize=A4)
+
+    document = SimpleDocTemplate(
+        buffer,
+        pagesize=A4,
+        rightMargin=35,
+        leftMargin=35,
+        topMargin=35,
+        bottomMargin=35
+    )
+
     styles = getSampleStyleSheet()
+    story = []
 
-    story = [
-        Paragraph("AI Business Profit Analyzer", styles["Title"]),
-        Spacer(1, 14),
-        Paragraph("Business Performance Report", styles["Heading2"]),
-        Spacer(1, 8),
-        Paragraph(
-            f"Report Period: {start_date} to {end_date}",
-            styles["Normal"]
-        ),
-        Spacer(1, 18)
-    ]
+    story.append(Paragraph(
+        "<b>AI BUSINESS PROFIT ANALYZER</b>",
+        styles["Title"]
+    ))
 
-    rows = [
+    story.append(Spacer(1, 12))
+
+    story.append(Paragraph(
+        f"Reporting Period: {start_date} to {end_date}",
+        styles["Normal"]
+    ))
+
+    story.append(Spacer(1, 18))
+
+    report_data = [
         ["Business Metric", "Value"],
-        ["Revenue", money(revenue)],
+        ["Total Revenue", money(total_revenue)],
         ["Gross Profit", money(gross_profit)],
         ["Expenses", money(expenses)],
         ["Net Profit", money(net_profit)],
-        ["Transactions", str(transactions)],
-        ["Units Sold", str(quantity)],
-        ["Profit Margin", f"{margin:.2f}%"]
+        ["Transactions", f"{transactions:,}"],
+        ["Units Sold", f"{quantity:,.0f}"],
+        ["Profit Margin", f"{profit_margin:.2f}%"]
     ]
 
-    table = Table(rows, colWidths=[250, 180])
+    report_table = Table(
+        report_data,
+        colWidths=[260, 200]
+    )
 
-    table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#5B3038")),
+    report_table.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(DARK_WINE)),
         ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+        ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#F4EBDD")),
+        ("TEXTCOLOR", (0, 1), (-1, -1), colors.HexColor(DARK_WINE)),
         ("GRID", (0, 0), (-1, -1), .5, colors.grey),
-        ("PADDING", (0, 0), (-1, -1), 8),
-        ("BACKGROUND", (0, 1), (-1, -1), colors.whitesmoke)
+        ("PADDING", (0, 0), (-1, -1), 8)
     ]))
 
-    story.extend([
-        table,
-        Spacer(1, 18),
-        Paragraph("Business Recommendations", styles["Heading2"])
-    ])
+    story.append(report_table)
+    story.append(Spacer(1, 20))
 
-    for item in recommendations:
-        story.extend([
-            Paragraph(item, styles["Normal"]),
-            Spacer(1, 7)
-        ])
+    story.append(Paragraph(
+        "<b>Business Recommendations</b>",
+        styles["Heading2"]
+    ))
+
+    for recommendation in recommendations:
+        story.append(Paragraph(
+            f"• {recommendation}",
+            styles["Normal"]
+        ))
+        story.append(Spacer(1, 7))
 
     document.build(story)
     buffer.seek(0)
@@ -1065,7 +1112,6 @@ if not filtered_sales.empty:
         recommendations.append(
             "Gross profit margin is below the demo 15% threshold. Review product costs and selling prices."
         )
-
 # =====================================================
 # 15. DASHBOARD PAGE
 # =====================================================
@@ -1800,4 +1846,4 @@ st.markdown("""
         Sales Analytics • Profit Analysis • Inventory Intelligence
     </p>
 </div>
-""", unsafe_allow_html=True)                
+""", unsafe_allow_html=True)                    
