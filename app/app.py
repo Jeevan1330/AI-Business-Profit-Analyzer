@@ -1,4 +1,3 @@
-
 import streamlit as st
 import pandas as pd
 import plotly.express as px
@@ -61,7 +60,7 @@ section.main > div.block-container {
     padding: 1.3rem 2rem 2rem 2rem;
 }
 
-/* Top toolbar - remove white background */
+/* Top toolbar */
 header[data-testid="stHeader"],
 div[data-testid="stToolbar"] {
     background: linear-gradient(90deg,#43232D,#356B68) !important;
@@ -221,7 +220,7 @@ div[data-baseweb="popover"] li:hover {
     background: #C6533D !important;
 }
 
-/* Upload box - force colored background */
+/* Upload box */
 section[data-testid="stSidebar"] div[data-testid="stFileUploader"],
 section[data-testid="stSidebar"] div[data-testid="stFileUploader"] section,
 section[data-testid="stSidebar"] div[data-testid="stFileUploaderDropzone"] {
@@ -426,6 +425,28 @@ div[data-testid="stDataFrame"] {
     margin: 7px 0 0 0;
 }
 
+/* Updated bright DEMO / CLIENT DATA banner */
+.demo-banner {
+    box-sizing: border-box;
+    width: 100%;
+    background: linear-gradient(90deg, #244F4D, #356B68);
+    border: 1.5px solid #E5C17B;
+    border-left: 6px solid #E5C17B;
+    border-radius: 11px;
+    padding: 13px 18px;
+    margin: 14px 0 22px 0;
+    color: #FFFFFF !important;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.5;
+    letter-spacing: .2px;
+}
+
+.demo-banner strong {
+    color: #FFE5A8 !important;
+    font-weight: 900;
+}
+
 hr {
     border-color: #A77B70;
 }
@@ -615,7 +636,6 @@ def create_pdf_report(
     buffer.seek(0)
     return buffer
 
-
 # =====================================================
 # 5. SIDEBAR NAVIGATION
 # =====================================================
@@ -794,9 +814,18 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 if uploaded_file is not None:
-    st.success(f"CLIENT DATASET — {uploaded_file.name}")
+    st.markdown(
+        f'<div class="demo-banner"><strong>CLIENT DATA</strong> &nbsp;|&nbsp; '
+        f'Currently analyzing: {uploaded_file.name}</div>',
+        unsafe_allow_html=True
+    )
 else:
-    st.info("DEMO MODE — Sample supermarket sales dataset")
+    st.markdown(
+        '<div class="demo-banner"><strong>DEMO VERSION</strong> &nbsp;|&nbsp; '
+        'Sample supermarket sales data is being used for demonstration. '
+        'Upload your business CSV or Excel file to analyze your own data.</div>',
+        unsafe_allow_html=True
+    )
 
 
 # =====================================================
@@ -1036,7 +1065,6 @@ if not filtered_sales.empty:
         recommendations.append(
             "Gross profit margin is below the demo 15% threshold. Review product costs and selling prices."
         )
-
 
 # =====================================================
 # 15. DASHBOARD PAGE
@@ -1482,7 +1510,6 @@ elif page == "Inventory":
                 hide_index=True
             )
 
-
 # =====================================================
 # 19. BUSINESS INSIGHTS
 # =====================================================
@@ -1773,4 +1800,4 @@ st.markdown("""
         Sales Analytics • Profit Analysis • Inventory Intelligence
     </p>
 </div>
-""", unsafe_allow_html=True)
+""", unsafe_allow_html=True)                
