@@ -1,4 +1,3 @@
-
 import streamlit as st
 import pandas as pd
 import plotly.express as px
@@ -158,10 +157,26 @@ section[data-testid="stSidebar"] div[role="radiogroup"] label:hover {
     margin: 16px 0 9px 0;
 }
 
-/* Date picker: force a light field with dark, readable date text */
-section[data-testid="stSidebar"] [data-testid="stDateInput"] input,
-section[data-testid="stSidebar"] [data-baseweb="input"] input,
-section[data-testid="stSidebar"] input[aria-label*="date" i] {
+/* =====================================================
+   REPORTING PERIOD DATE PICKER  (single, final block)
+   -----------------------------------------------------
+   Streamlit changed the date input DOM between versions:
+   * 1.56 and older : a real <input data-testid="stDateInputField">
+                      (BaseWeb component)
+   * 1.68 and newer : BaseWeb was removed. The field is a <div
+                      data-testid="stDateInputField"> made of
+                      separate "spinbutton" segments (year / month /
+                      day) plus a calendar button.
+   The old rule  "section[data-testid=stSidebar] * {color:#fff}"
+   made every segment white, and the old selectors only matched
+   <input>, so nothing could override it on 1.68.
+   The rules below use data-testid selectors (present in both
+   versions) and target the segments and their children too.
+   ===================================================== */
+
+/* 1.56: real input */
+section[data-testid="stSidebar"] input[data-testid="stDateInputField"],
+section[data-testid="stSidebar"] [data-testid="stDateInput"] input {
     background: #FFFFFF !important;
     background-color: #FFFFFF !important;
     color: #24313A !important;
@@ -175,13 +190,57 @@ section[data-testid="stSidebar"] input[aria-label*="date" i] {
     caret-color: #24313A !important;
 }
 
-section[data-testid="stSidebar"] [data-testid="stDateInput"] input::placeholder,
-section[data-testid="stSidebar"] [data-baseweb="input"] input::placeholder {
+/* 1.68+: segmented field box */
+section[data-testid="stSidebar"] div[data-testid="stDateInputField"] {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    border: 2px solid #E5C17B !important;
+    border-radius: 9px !important;
+    min-height: 42px !important;
+    box-sizing: border-box !important;
+}
+
+/* 1.68+: every piece of text / separator / icon inside the field */
+section[data-testid="stSidebar"] [data-testid="stDateInputField"],
+section[data-testid="stSidebar"] [data-testid="stDateInputField"] *,
+section[data-testid="stSidebar"] [data-testid="stDateInputFieldsScroller"],
+section[data-testid="stSidebar"] [data-testid="stDateInputFieldsScroller"] *,
+section[data-testid="stSidebar"] [data-testid="stDateInputCalendarButton"],
+section[data-testid="stSidebar"] [data-testid="stDateInputCalendarButton"] *,
+section[data-testid="stSidebar"] [data-testid="stDateInputClearButton"],
+section[data-testid="stSidebar"] [data-testid="stDateInputClearButton"] * {
+    color: #24313A !important;
+    -webkit-text-fill-color: #24313A !important;
+    fill: #24313A !important;
+    opacity: 1 !important;
+    font-weight: 900 !important;
+    text-shadow: none !important;
+}
+
+/* Empty / placeholder segments (for example "YYYY") */
+section[data-testid="stSidebar"] [data-testid="stDateInputField"] [data-placeholder="true"],
+section[data-testid="stSidebar"] [data-testid="stDateInput"] input::placeholder {
     color: #52616B !important;
     -webkit-text-fill-color: #52616B !important;
     opacity: 1 !important;
 }
 
+/* Focused state: gold highlight on the segment being edited, text stays dark */
+section[data-testid="stSidebar"] [data-testid="stDateInputField"] [role="spinbutton"]:focus,
+section[data-testid="stSidebar"] [data-testid="stDateInputField"] [role="spinbutton"]:focus-visible {
+    background: #E5C17B !important;
+    color: #24313A !important;
+    -webkit-text-fill-color: #24313A !important;
+    border-radius: 4px !important;
+    outline: none !important;
+}
+
+section[data-testid="stSidebar"] div[data-testid="stDateInputField"]:focus-within {
+    border-color: #C6533D !important;
+    box-shadow: 0 0 0 2px rgba(229,193,123,.55) !important;
+}
+
+/* Calendar icon (both versions) */
 section[data-testid="stSidebar"] [data-testid="stDateInput"] svg,
 section[data-testid="stSidebar"] [data-testid="stDateInput"] button,
 section[data-testid="stSidebar"] [data-testid="stDateInput"] button svg {
@@ -190,7 +249,7 @@ section[data-testid="stSidebar"] [data-testid="stDateInput"] button svg {
     opacity: 1 !important;
 }
 
-/* Multiselect */
+/* Multiselect (Streamlit 1.56 / BaseWeb) */
 section[data-testid="stSidebar"] div[data-baseweb="select"] > div {
     background: #244F4D !important;
     border: 1.5px solid #E5C17B !important;
@@ -226,6 +285,24 @@ div[data-baseweb="popover"] li {
 
 div[data-baseweb="popover"] li:hover {
     background: #C6533D !important;
+}
+
+/* Multiselect (Streamlit 1.68+, no BaseWeb): same look, data-testid selectors */
+section[data-testid="stSidebar"] [data-testid="stMultiSelect"] div:has(> [data-testid="stMultiSelectTagsContainer"]) {
+    background: #244F4D !important;
+    border: 1.5px solid #E5C17B !important;
+    border-radius: 9px !important;
+}
+
+[data-testid="stMultiSelectDropdown"],
+[data-testid="stSelectboxVirtualDropdown"] {
+    background: #244F4D !important;
+}
+
+[data-testid="stMultiSelectDropdown"] *,
+[data-testid="stSelectboxVirtualDropdown"] * {
+    color: #FFFFFF !important;
+    font-weight: 800 !important;
 }
 
 /* Upload box - force colored background */
@@ -471,35 +548,6 @@ div[data-testid="stDataFrame"] {
 .demo-banner strong {
     color: #FFE5A8 !important;
     font-weight: 900;
-}
-
-/* FINAL DATE RANGE FIX — keep this block last to override sidebar theme */
-section[data-testid="stSidebar"] [data-testid="stDateInput"] input,
-section[data-testid="stSidebar"] [data-testid="stDateInput"] input[type="text"],
-section[data-testid="stSidebar"] [data-testid="stDateInput"] [role="textbox"],
-section[data-testid="stSidebar"] [data-testid="stDateInput"] div[data-baseweb="input"] input,
-section[data-testid="stSidebar"] div[data-baseweb="input"] input {
-    background: #FFFFFF !important;
-    background-color: #FFFFFF !important;
-    color: #24313A !important;
-    -webkit-text-fill-color: #24313A !important;
-    font-weight: 900 !important;
-    opacity: 1 !important;
-    text-shadow: none !important;
-}
-
-section[data-testid="stSidebar"] [data-testid="stDateInput"] input::placeholder {
-    color: #52616B !important;
-    -webkit-text-fill-color: #52616B !important;
-    opacity: 1 !important;
-}
-
-section[data-testid="stSidebar"] [data-testid="stDateInput"] button,
-section[data-testid="stSidebar"] [data-testid="stDateInput"] button svg,
-section[data-testid="stSidebar"] [data-testid="stDateInput"] svg {
-    color: #24313A !important;
-    fill: #24313A !important;
-    opacity: 1 !important;
 }
 
 hr {
