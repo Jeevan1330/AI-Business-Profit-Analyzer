@@ -473,6 +473,35 @@ div[data-testid="stDataFrame"] {
     font-weight: 900;
 }
 
+/* FINAL DATE RANGE FIX — keep this block last to override sidebar theme */
+section[data-testid="stSidebar"] [data-testid="stDateInput"] input,
+section[data-testid="stSidebar"] [data-testid="stDateInput"] input[type="text"],
+section[data-testid="stSidebar"] [data-testid="stDateInput"] [role="textbox"],
+section[data-testid="stSidebar"] [data-testid="stDateInput"] div[data-baseweb="input"] input,
+section[data-testid="stSidebar"] div[data-baseweb="input"] input {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    color: #24313A !important;
+    -webkit-text-fill-color: #24313A !important;
+    font-weight: 900 !important;
+    opacity: 1 !important;
+    text-shadow: none !important;
+}
+
+section[data-testid="stSidebar"] [data-testid="stDateInput"] input::placeholder {
+    color: #52616B !important;
+    -webkit-text-fill-color: #52616B !important;
+    opacity: 1 !important;
+}
+
+section[data-testid="stSidebar"] [data-testid="stDateInput"] button,
+section[data-testid="stSidebar"] [data-testid="stDateInput"] button svg,
+section[data-testid="stSidebar"] [data-testid="stDateInput"] svg {
+    color: #24313A !important;
+    fill: #24313A !important;
+    opacity: 1 !important;
+}
+
 hr {
     border-color: #A77B70;
 }
