@@ -158,29 +158,36 @@ section[data-testid="stSidebar"] div[role="radiogroup"] label:hover {
     margin: 16px 0 9px 0;
 }
 
-/* Date picker */
-section[data-testid="stSidebar"] div[data-testid="stDateInput"] input,
-section[data-testid="stSidebar"] div[data-baseweb="input"] input {
-    background: #244F4D !important;
-    color: #FFFFFF !important;
-    -webkit-text-fill-color: #FFFFFF !important;
-    border: 1.5px solid #E5C17B !important;
+/* Date picker: force a light field with dark, readable date text */
+section[data-testid="stSidebar"] [data-testid="stDateInput"] input,
+section[data-testid="stSidebar"] [data-baseweb="input"] input,
+section[data-testid="stSidebar"] input[aria-label*="date" i] {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    color: #24313A !important;
+    -webkit-text-fill-color: #24313A !important;
+    border: 2px solid #E5C17B !important;
     border-radius: 9px !important;
     font-weight: 900 !important;
-    font-size: 13px !important;
+    font-size: 14px !important;
     min-height: 42px !important;
     opacity: 1 !important;
+    caret-color: #24313A !important;
 }
 
-section[data-testid="stSidebar"] div[data-testid="stDateInput"] input::placeholder {
-    color: #FFFFFF !important;
-    -webkit-text-fill-color: #FFFFFF !important;
+section[data-testid="stSidebar"] [data-testid="stDateInput"] input::placeholder,
+section[data-testid="stSidebar"] [data-baseweb="input"] input::placeholder {
+    color: #52616B !important;
+    -webkit-text-fill-color: #52616B !important;
     opacity: 1 !important;
 }
 
-section[data-testid="stSidebar"] div[data-testid="stDateInput"] svg {
-    color: #E5C17B !important;
-    fill: #E5C17B !important;
+section[data-testid="stSidebar"] [data-testid="stDateInput"] svg,
+section[data-testid="stSidebar"] [data-testid="stDateInput"] button,
+section[data-testid="stSidebar"] [data-testid="stDateInput"] button svg {
+    color: #24313A !important;
+    fill: #24313A !important;
+    opacity: 1 !important;
 }
 
 /* Multiselect */
@@ -468,38 +475,6 @@ div[data-testid="stDataFrame"] {
 
 hr {
     border-color: #A77B70;
-}
-
-/* FINAL ALERT TEXT CONTRAST FIX
-   Covers alerts in the main page and in the sidebar. */
-div[data-testid="stAlert"],
-section[data-testid="stSidebar"] div[data-testid="stAlert"] {
-    background: #EAF2FF !important;
-    background-color: #EAF2FF !important;
-    border: 2px solid #E5C17B !important;
-    border-radius: 10px !important;
-}
-
-div[data-testid="stAlert"] *,
-div[data-testid="stAlert"] p,
-div[data-testid="stAlert"] span,
-div[data-testid="stAlert"] [data-testid="stMarkdownContainer"],
-section[data-testid="stSidebar"] div[data-testid="stAlert"] *,
-section[data-testid="stSidebar"] div[data-testid="stAlert"] p,
-section[data-testid="stSidebar"] div[data-testid="stAlert"] span,
-section[data-testid="stSidebar"] div[data-testid="stAlert"] [data-testid="stMarkdownContainer"] {
-    color: #172B3A !important;
-    -webkit-text-fill-color: #172B3A !important;
-    font-size: 15px !important;
-    font-weight: 900 !important;
-    opacity: 1 !important;
-    text-shadow: none !important;
-}
-
-section[data-testid="stSidebar"] div[data-testid="stAlert"] svg,
-div[data-testid="stAlert"] svg {
-    color: #172B3A !important;
-    fill: #172B3A !important;
 }
 </style>
 """, unsafe_allow_html=True)
