@@ -1,3 +1,4 @@
+
 import streamlit as st
 import pandas as pd
 import plotly.express as px
@@ -357,6 +358,7 @@ div[data-testid="stAlert"] svg {
     background: #E5C17B;
     color: #43232D !important;
 }
+
 /* Tables */
 div[data-testid="stDataFrame"] {
     border: 1px solid #E5C17B;
@@ -467,6 +469,38 @@ div[data-testid="stDataFrame"] {
 hr {
     border-color: #A77B70;
 }
+
+/* FINAL ALERT TEXT CONTRAST FIX
+   Covers alerts in the main page and in the sidebar. */
+div[data-testid="stAlert"],
+section[data-testid="stSidebar"] div[data-testid="stAlert"] {
+    background: #EAF2FF !important;
+    background-color: #EAF2FF !important;
+    border: 2px solid #E5C17B !important;
+    border-radius: 10px !important;
+}
+
+div[data-testid="stAlert"] *,
+div[data-testid="stAlert"] p,
+div[data-testid="stAlert"] span,
+div[data-testid="stAlert"] [data-testid="stMarkdownContainer"],
+section[data-testid="stSidebar"] div[data-testid="stAlert"] *,
+section[data-testid="stSidebar"] div[data-testid="stAlert"] p,
+section[data-testid="stSidebar"] div[data-testid="stAlert"] span,
+section[data-testid="stSidebar"] div[data-testid="stAlert"] [data-testid="stMarkdownContainer"] {
+    color: #172B3A !important;
+    -webkit-text-fill-color: #172B3A !important;
+    font-size: 15px !important;
+    font-weight: 900 !important;
+    opacity: 1 !important;
+    text-shadow: none !important;
+}
+
+section[data-testid="stSidebar"] div[data-testid="stAlert"] svg,
+div[data-testid="stAlert"] svg {
+    color: #172B3A !important;
+    fill: #172B3A !important;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -539,25 +573,38 @@ def make_gauge(value, title, color):
         )
     ))
 
-    return style_chart(fig, 260)
+    fig.update_layout(
+        height=210,
+        margin=dict(l=12, r=12, t=30, b=4),
+        paper_bgcolor=WINE,
+        font_color=WHITE
+    )
+
+    return fig
 
 
-def show_insight(label, value, icon):
-    st.markdown(f"""
-    <div class="insight-card">
-        <div class="insight-label">{icon} {label}</div>
-        <div class="insight-value">{value}</div>
-    </div>
-    """, unsafe_allow_html=True)
+def show_insight(label, value, emoji):
+    st.markdown(
+        f"""
+        <div class="insight-card">
+            <div class="insight-label">{emoji} {label}</div>
+            <div class="insight-value">{value}</div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
 
 
-def show_recommendation(number, text):
-    st.markdown(f"""
-    <div class="recommendation-card">
-        <div class="recommendation-number">{number}</div>
-        <div class="recommendation-text">{text}</div>
-    </div>
-    """, unsafe_allow_html=True)
+def show_recommendation(number, message):
+    st.markdown(
+        f"""
+        <div class="recommendation-card">
+            <div class="recommendation-number">{number}</div>
+            <div class="recommendation-text">{message}</div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
 
 
 def create_excel_report(
@@ -568,120 +615,78 @@ def create_excel_report(
     inventory_data,
     recommendations_data
 ):
-    output = BytesIO()
+    buffer = BytesIO()
 
-    with pd.ExcelWriter(output, engine="openpyxl") as writer:
-        summary_data.to_excel(
-            writer, sheet_name="Business Summary", index=False
-        )
+    with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
+        sales_data.to_excel(writer, sheet_name="Sales Data", index=False)
+        summary_data.to_excel(writer, sheet_name="Business Summary", index=False)
+        category_data.to_excel(writer, sheet_name="Category Analysis", index=False)
+        product_data.to_excel(writer, sheet_name="Product Analysis", index=False)
+        inventory_data.to_excel(writer, sheet_name="Inventory", index=False)
+        recommendations_data.to_excel(writer, sheet_name="Recommendations", index=False)
 
-        sales_data.to_excel(
-            writer, sheet_name="Sales Data", index=False
-        )
-
-        category_data.to_excel(
-            writer, sheet_name="Category Analysis", index=False
-        )
-
-        product_data.to_excel(
-            writer, sheet_name="Product Analysis", index=False
-        )
-
-        inventory_data.to_excel(
-            writer, sheet_name="Inventory", index=False
-        )
-
-        recommendations_data.to_excel(
-            writer, sheet_name="Recommendations", index=False
-        )
-
-    output.seek(0)
-    return output
+    buffer.seek(0)
+    return buffer
 
 
 def create_pdf_report(
-    start_date,
-    end_date,
-    total_revenue,
-    gross_profit,
-    expenses,
-    net_profit,
-    transactions,
-    quantity,
-    profit_margin,
-    recommendations
+    start_date, end_date, revenue, gross_profit,
+    expenses, net_profit, transactions, quantity,
+    margin, recommendations
 ):
     buffer = BytesIO()
-
-    document = SimpleDocTemplate(
-        buffer,
-        pagesize=A4,
-        rightMargin=35,
-        leftMargin=35,
-        topMargin=35,
-        bottomMargin=35
-    )
-
+    document = SimpleDocTemplate(buffer, pagesize=A4)
     styles = getSampleStyleSheet()
-    story = []
 
-    story.append(Paragraph(
-        "<b>AI BUSINESS PROFIT ANALYZER</b>",
-        styles["Title"]
-    ))
+    story = [
+        Paragraph("AI Business Profit Analyzer", styles["Title"]),
+        Spacer(1, 14),
+        Paragraph("Business Performance Report", styles["Heading2"]),
+        Spacer(1, 8),
+        Paragraph(
+            f"Report Period: {start_date} to {end_date}",
+            styles["Normal"]
+        ),
+        Spacer(1, 18)
+    ]
 
-    story.append(Spacer(1, 12))
-
-    story.append(Paragraph(
-        f"Reporting Period: {start_date} to {end_date}",
-        styles["Normal"]
-    ))
-
-    story.append(Spacer(1, 18))
-
-    report_data = [
+    rows = [
         ["Business Metric", "Value"],
-        ["Total Revenue", money(total_revenue)],
+        ["Revenue", money(revenue)],
         ["Gross Profit", money(gross_profit)],
         ["Expenses", money(expenses)],
         ["Net Profit", money(net_profit)],
-        ["Transactions", f"{transactions:,}"],
-        ["Units Sold", f"{quantity:,.0f}"],
-        ["Profit Margin", f"{profit_margin:.2f}%"]
+        ["Transactions", str(transactions)],
+        ["Units Sold", str(quantity)],
+        ["Profit Margin", f"{margin:.2f}%"]
     ]
 
-    report_table = Table(
-        report_data,
-        colWidths=[260, 200]
-    )
+    table = Table(rows, colWidths=[250, 180])
 
-    report_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(DARK_WINE)),
+    table.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#5B3038")),
         ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-        ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#F4EBDD")),
-        ("TEXTCOLOR", (0, 1), (-1, -1), colors.HexColor(DARK_WINE)),
         ("GRID", (0, 0), (-1, -1), .5, colors.grey),
-        ("PADDING", (0, 0), (-1, -1), 8)
+        ("PADDING", (0, 0), (-1, -1), 8),
+        ("BACKGROUND", (0, 1), (-1, -1), colors.whitesmoke)
     ]))
 
-    story.append(report_table)
-    story.append(Spacer(1, 20))
+    story.extend([
+        table,
+        Spacer(1, 18),
+        Paragraph("Business Recommendations", styles["Heading2"])
+    ])
 
-    story.append(Paragraph(
-        "<b>Business Recommendations</b>",
-        styles["Heading2"]
-    ))
-
-    for recommendation in recommendations:
-        story.append(Paragraph(
-            f"• {recommendation}",
-            styles["Normal"]
-        ))
-        story.append(Spacer(1, 7))
+    for item in recommendations:
+        story.extend([
+            Paragraph(item, styles["Normal"]),
+            Spacer(1, 7)
+        ])
 
     document.build(story)
     buffer.seek(0)
     return buffer
+
 
 # =====================================================
 # 5. SIDEBAR NAVIGATION
@@ -1112,6 +1117,8 @@ if not filtered_sales.empty:
         recommendations.append(
             "Gross profit margin is below the demo 15% threshold. Review product costs and selling prices."
         )
+
+
 # =====================================================
 # 15. DASHBOARD PAGE
 # =====================================================
@@ -1155,19 +1162,19 @@ if page == "Dashboard":
         with g1:
             st.plotly_chart(
                 make_gauge(overall_score, "Overall Performance", TERRACOTTA),
-                use_container_width=True
+                width="stretch"
             )
 
         with g2:
             st.plotly_chart(
                 make_gauge(profit_score, "Profit Score", GOLD),
-                use_container_width=True
+                width="stretch"
             )
 
         with g3:
             st.plotly_chart(
                 make_gauge(sales_score, "Sales Score", TERRACOTTA),
-                use_container_width=True
+                width="stretch"
             )
 
         st.caption(
@@ -1208,7 +1215,7 @@ if page == "Dashboard":
         )
 
         style_chart(fig, 380)
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
         # PRODUCT AND CATEGORY CHARTS
         left, right = st.columns(2, gap="large")
@@ -1238,7 +1245,7 @@ if page == "Dashboard":
             fig_product.update_yaxes(rangemode="tozero")
             style_chart(fig_product, 370)
 
-            st.plotly_chart(fig_product, use_container_width=True)
+            st.plotly_chart(fig_product, width="stretch")
 
         with right:
 
@@ -1261,7 +1268,7 @@ if page == "Dashboard":
             )
 
             style_chart(fig_category, 370)
-            st.plotly_chart(fig_category, use_container_width=True)
+            st.plotly_chart(fig_category, width="stretch")
 
         # PAYMENT AND PROFIT CHARTS
         left, right = st.columns(2, gap="large")
@@ -1287,7 +1294,7 @@ if page == "Dashboard":
             )
 
             style_chart(fig_payment, 370)
-            st.plotly_chart(fig_payment, use_container_width=True)
+            st.plotly_chart(fig_payment, width="stretch")
 
         with right:
 
@@ -1316,7 +1323,7 @@ if page == "Dashboard":
             fig_profit.update_yaxes(rangemode="tozero")
             style_chart(fig_profit, 370)
 
-            st.plotly_chart(fig_profit, use_container_width=True)
+            st.plotly_chart(fig_profit, width="stretch")
 
 
 # =====================================================
@@ -1400,13 +1407,13 @@ elif page == "Sales Analytics":
             )
 
         style_chart(fig, 430)
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
         st.markdown("### SALES TRANSACTION DETAILS")
 
         st.dataframe(
             filtered_sales,
-            use_container_width=True,
+            width="stretch",
             hide_index=True
         )
 
@@ -1444,13 +1451,13 @@ elif page == "Product Analysis":
         )
 
         style_chart(fig, 430)
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
         st.markdown("### PRODUCT PERFORMANCE TABLE")
 
         st.dataframe(
             product_analysis,
-            use_container_width=True,
+            width="stretch",
             hide_index=True
         )
 
@@ -1538,11 +1545,11 @@ elif page == "Inventory":
         )
 
         style_chart(fig, 400)
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
         st.dataframe(
             inventory_df,
-            use_container_width=True,
+            width="stretch",
             hide_index=True
         )
 
@@ -1552,9 +1559,10 @@ elif page == "Inventory":
 
             st.dataframe(
                 low_stock,
-                use_container_width=True,
+                width="stretch",
                 hide_index=True
             )
+
 
 # =====================================================
 # 19. BUSINESS INSIGHTS
@@ -1734,7 +1742,7 @@ elif page == "Download Reports":
                 data=excel_buffer,
                 file_name="business_report.xlsx",
                 mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                use_container_width=True
+                width="stretch"
             )
 
         with b:
@@ -1746,7 +1754,7 @@ elif page == "Download Reports":
                 data=pdf_buffer,
                 file_name="business_report.pdf",
                 mime="application/pdf",
-                use_container_width=True
+                width="stretch"
             )
 
         with c:
@@ -1758,7 +1766,7 @@ elif page == "Download Reports":
                 data=csv_data,
                 file_name="cleaned_sales.csv",
                 mime="text/csv",
-                use_container_width=True
+                width="stretch"
             )
 
 
@@ -1812,7 +1820,7 @@ elif page == "Data Quality":
 
     st.dataframe(
         quality_data,
-        use_container_width=True,
+        width="stretch",
         hide_index=True
     )
 
@@ -1820,7 +1828,7 @@ elif page == "Data Quality":
 
     st.dataframe(
         sales,
-        use_container_width=True,
+        width="stretch",
         hide_index=True
     )
 
@@ -1846,4 +1854,4 @@ st.markdown("""
         Sales Analytics • Profit Analysis • Inventory Intelligence
     </p>
 </div>
-""", unsafe_allow_html=True)                    
+""", unsafe_allow_html=True)
